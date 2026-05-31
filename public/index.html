@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代窑炉烧成模拟</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1>古代窑炉烧成模拟系统</h1>
+            <p class="subtitle">调节温度与气氛，体验瓷器烧造的艺术</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-section">
+                <canvas id="kilnCanvas" width="900" height="600"></canvas>
+                <div class="status-bar">
+                    <div class="status-item">
+                        <span class="status-label">窑温</span>
+                        <span class="status-value" id="displayTemp">0</span>
+                        <span class="status-unit">°C</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">胎温</span>
+                        <span class="status-value" id="displayBodyTemp">0</span>
+                        <span class="status-unit">°C</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">气氛</span>
+                        <span class="status-value" id="displayAtm">0.5</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">釉熔度</span>
+                        <span class="status-value" id="displayMelt">0</span>
+                        <span class="status-unit">%</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Fe²+</span>
+                        <span class="status-value" id="displayIron">50</span>
+                        <span class="status-unit">%</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">氧分压</span>
+                        <span class="status-value" id="displayO2">0.21</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">烧成时间</span>
+                        <span class="status-value" id="displayTime">0</span>
+                        <span class="status-unit">min</span>
+                    </div>
+                    <div class="status-item quality">
+                        <span class="status-label">品质</span>
+                        <span class="status-value" id="displayQuality">0</span>
+                        <span class="status-unit">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="control-panel">
+                    <h2>窑炉控制</h2>
+                    
+                    <div class="control-group">
+                        <label for="kilnSelect">窑炉类型</label>
+                        <select id="kilnSelect">
+                            <option value="1">龙窑</option>
+                            <option value="2">馒头窑</option>
+                            <option value="3">葫芦窑</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="glazeSelect">釉料类型</label>
+                        <select id="glazeSelect">
+                            <option value="celadon">青瓷釉</option>
+                            <option value="underglaze_blue">青花釉</option>
+                            <option value="copper_red">铜红釉</option>
+                            <option value="white">白釉</option>
+                            <option value="black">黑釉</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>
+                            窑炉温度: <span id="tempValue">800</span>°C
+                        </label>
+                        <input type="range" id="tempSlider" min="600" max="1400" value="800" step="10">
+                        <div class="slider-labels">
+                            <span>600°C</span>
+                            <span>1000°C</span>
+                            <span>1400°C</span>
+                        </div>
+                    </div>
+
+                    <div class="atmosphere-control">
+                        <div class="atmosphere-header">
+                            <label>烧成气氛控制</label>
+                            <span class="atmosphere-value" id="atmDisplayValue">0.50</span>
+                        </div>
+                        <div class="atmosphere-slider-container">
+                            <div class="atmosphere-ticks">
+                                <span class="tick-label">强还原</span>
+                                <span class="tick-label">弱还原</span>
+                                <span class="tick-label">中性</span>
+                                <span class="tick-label">弱氧化</span>
+                                <span class="tick-label">强氧化</span>
+                            </div>
+                            <input type="range" id="atmSlider" min="0" max="1" value="0.5" step="0.01">
+                            <div class="atmosphere-indicator" id="atmIndicator"></div>
+                        </div>
+                        <div class="atmosphere-presets">
+                            <button class="preset-btn" data-atm="0.1">🔵 强还原</button>
+                            <button class="preset-btn" data-atm="0.3">🔷 弱还原</button>
+                            <button class="preset-btn active" data-atm="0.5">⚪ 中性</button>
+                            <button class="preset-btn" data-atm="0.7">🔶 弱氧化</button>
+                            <button class="preset-btn" data-atm="0.9">🟠 强氧化</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>
+                            燃烧强度: <span id="fireValue">50</span>%
+                        </label>
+                        <input type="range" id="fireSlider" min="0" max="100" value="50" step="1">
+                    </div>
+
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">开始烧造</button>
+                        <button id="pauseBtn" class="btn btn-secondary">暂停</button>
+                        <button id="resetBtn" class="btn btn-danger">重置</button>
+                    </div>
+                </div>
+
+                <div class="control-panel glaze-preview-panel">
+                    <h2>釉色实时预览</h2>
+                    <div class="glaze-comparison">
+                        <div class="glaze-preview-item">
+                            <span class="preview-label">当前釉色</span>
+                            <div class="glaze-preview-large" id="currentGlazePreview"></div>
+                            <div class="glaze-info" id="currentGlazeInfo">
+                                <span>RGB: 128, 128, 128</span>
+                            </div>
+                        </div>
+                        <div class="glaze-preview-divider">VS</div>
+                        <div class="glaze-preview-item">
+                            <span class="preview-label">理想釉色</span>
+                            <div class="glaze-preview-large ideal" id="idealGlazePreview"></div>
+                            <div class="glaze-info" id="idealGlazeInfo">
+                                <span>青瓷标准</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="color-similarity">
+                        <span>釉色相似度:</span>
+                        <div class="similarity-bar">
+                            <div class="similarity-fill" id="similarityFill"></div>
+                        </div>
+                        <span class="similarity-value" id="similarityValue">85%</span>
+                    </div>
+                    <div class="color-params">
+                        <div class="param-row">
+                            <span>L*: <span id="labLDisplay">50</span></span>
+                            <span>a*: <span id="labADisplay">0</span></span>
+                            <span>b*: <span id="labBDisplay">0</span></span>
+                        </div>
+                        <div class="param-row">
+                            <span>C*: <span id="labCDisplay">0</span></span>
+                            <span>h°: <span id="labHDisplay">0</span></span>
+                            <span>Fe²⁺: <span id="fe2Display">50</span>%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <h2>数据管理</h2>
+                    
+                    <div class="button-group">
+                        <button id="saveSnapshotBtn" class="btn btn-success">保存快照</button>
+                        <button id="loadSnapshotsBtn" class="btn btn-info">加载快照</button>
+                        <button id="analyzeBtn" class="btn btn-warning">烧成分析</button>
+                        <button id="manageKilnsBtn" class="btn btn-secondary">窑炉管理</button>
+                    </div>
+
+                    <div id="snapshotList" class="snapshot-list">
+                        <p class="hint">点击"加载快照"查看历史记录</p>
+                    </div>
+                </div>
+
+                <div class="control-panel info-panel">
+                    <h2>烧成指南</h2>
+                    <div class="info-content">
+                        <p><strong>青瓷釉:</strong> 1200-1280°C，弱还原焰</p>
+                        <p><strong>青花釉:</strong> 1280-1320°C，还原焰</p>
+                        <p><strong>铜红釉:</strong> 1250-1300°C，强还原焰</p>
+                        <p><strong>白釉:</strong> 1150-1250°C，氧化焰</p>
+                        <p><strong>黑釉:</strong> 1300-1380°C，中性焰</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="kilnModal" class="modal hidden">
+        <div class="modal-content large-modal">
+            <span class="close">&times;</span>
+            <h2>古代窑炉数据库</h2>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="kilns">窑炉类型</button>
+                <button class="tab-btn" data-tab="formulas">釉料配方</button>
+            </div>
+            <div class="tab-content" id="kilnsTab">
+                <div id="kilnList" class="kiln-list"></div>
+            </div>
+            <div class="tab-content hidden" id="formulasTab">
+                <div id="formulaList" class="formula-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="snapshotModal" class="modal hidden">
+        <div class="modal-content large-modal">
+            <span class="close">&times;</span>
+            <h2>烧成快照</h2>
+            <div id="snapshotModalList" class="snapshot-modal-list"></div>
+        </div>
+    </div>
+
+    <div id="analysisModal" class="modal hidden">
+        <div class="modal-content large-modal">
+            <span class="close">&times;</span>
+            <h2>烧成质量分析</h2>
+            <div id="analysisContent">
+                <div class="analysis-loading">
+                    <p>正在分析烧成数据...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/simulation.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
